@@ -5,6 +5,7 @@ const TranslationInterface = () => {
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [recordedAudio, setRecordedAudio] = useState(null);
+  const [recordedBlob, setRecordedBlob] = useState(null);
   const [translatedText, setTranslatedText] = useState('');
   const [translatedAudio, setTranslatedAudio] = useState(null);
   const mediaRecorder = useRef(null);
@@ -29,10 +30,11 @@ const TranslationInterface = () => {
             const audioBlob = new Blob(audioChunks.current, { type: 'audio/wav' });
             const audioUrl = URL.createObjectURL(audioBlob);
             setRecordedAudio(audioUrl);
+            setRecordedBlob(audioBlob);
             
             // Here you would typically send the audio to your backend for processing
             // For now, we'll simulate a response
-            simulateTranslation();
+            simulateTranslation(audioBlob);
           };
         })
         .catch(err => {
@@ -79,14 +81,45 @@ const TranslationInterface = () => {
   };
 
   // Simulate translation for demo purposes
-  const simulateTranslation = () => {
-    // Simulate API call delay
-    setTimeout(() => {
-      setTranslatedText('Hello! How are you today?');
-      // In a real app, this would be the URL from your backend
-      setTranslatedAudio('https://example.com/translated-audio.mp3');
+  const simulateTranslation = async (audioBlob) => {
+    try {
+      const formData = new FormData();
+      formData.append('audio', audioBlob, 'recording.wav');
+
+      const response = await fetch('http://localhost:8000/api/translate-audio', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Translation failed');
+      }
+
+      const contentType = response.headers.get('content-type') || '';
+
+      if (contentType.includes('application/json')) {
+        const data = await response.json();
+
+        if (data.translatedText) {
+          setTranslatedText(data.translatedText);
+        }
+
+        if (data.translatedAudioUrl) {
+          setTranslatedAudio(data.translatedAudioUrl);
+        } else if (data.translatedAudioBase64) {
+          const audioUrl = `data:audio/wav;base64,${data.translatedAudioBase64}`;
+          setTranslatedAudio(audioUrl);
+        }
+      } else if (contentType.startsWith('audio/')) {
+        const translatedBlob = await response.blob();
+        const translatedUrl = URL.createObjectURL(translatedBlob);
+        setTranslatedAudio(translatedUrl);
+      }
+    } catch (error) {
+      console.error('Error processing translation:', error);
+    } finally {
       setIsProcessing(false);
-    }, 2000);
+    }
   };
 
   return (
@@ -142,7 +175,7 @@ const TranslationInterface = () => {
                   className="flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl font-medium shadow-lg hover:shadow-blue-500/30 transition-all duration-300 transform hover:scale-105"
                 >
                   <FaPlay className="mr-2" />
-                  Play Original
+                  Preview Recording
                 </button>
               )}
             </div>

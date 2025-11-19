@@ -17,14 +17,14 @@ const Navbar = () => {
   }, [scrolled]);
 
   return (
-    <nav 
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled 
-          ? 'bg-glass-darker/80 backdrop-blur-lg py-2 shadow-lg' 
-          : 'bg-transparent py-4'
-      }`}
-    >
-      <div className="container mx-auto px-4 flex justify-between items-center">
+    <nav className="fixed top-0 left-0 right-0 z-50">
+      <div
+        className={`container mx-auto px-4 flex justify-between items-center transition-all duration-300 ${
+          scrolled
+            ? 'mt-2 py-2 bg-gray-900/85 shadow-xl'
+            : 'mt-4 py-3 bg-gray-900/70 shadow-md'
+        } backdrop-blur-xl border border-white/10 rounded-2xl`}
+      >
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg shadow-lg">
             <FaVolumeUp className="text-white text-xl" />
@@ -37,9 +37,6 @@ const Navbar = () => {
         <div className="hidden md:flex items-center space-x-6">
           <a href="#" className="text-gray-200 hover:text-white font-medium transition-colors hover:bg-white/10 px-3 py-2 rounded-lg">
             Home
-          </a>
-          <a href="#how-it-works" className="text-gray-300 hover:text-white font-medium transition-colors hover:bg-white/10 px-3 py-2 rounded-lg">
-            How it works
           </a>
           <a href="#about" className="text-gray-300 hover:text-white font-medium transition-colors hover:bg-white/10 px-3 py-2 rounded-lg">
             About
